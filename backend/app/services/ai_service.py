@@ -139,7 +139,7 @@ class AIService:
             for attempt in range(max_retries):
                 try:
                     response = client.chat.completions.create(
-                        model="llama-3.3-70b-versatile",
+                        model="openai/gpt-oss-120b",
                         messages=[
                             {"role": "system", "content": "You are a helpful JSON generation assistant."},
                             {"role": "user", "content": prompt}
