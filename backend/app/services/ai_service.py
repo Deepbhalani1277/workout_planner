@@ -141,12 +141,19 @@ class AIService:
                     response = client.chat.completions.create(
                         model="openai/gpt-oss-120b",
                         messages=[
-                            {"role": "system", "content": "You are a helpful JSON generation assistant."},
-                            {"role": "user", "content": prompt}
+                            {
+                                "role": "system",
+                                "content": "You are a helpful JSON generation assistant. Return ONLY valid JSON with no extra text.",
+                            },
+                            {"role": "user", "content": prompt},
                         ],
-                        response_format={"type": "json_object"}
+                        reasoning_effort="low",
+                        max_completion_tokens=8192,
                     )
-                    return response.choices[0].message.content
+                    content = response.choices[0].message.content
+                    if not content:
+                        raise ValueError("Empty response from Groq")
+                    return content
                 except (groq.RateLimitError, groq.AuthenticationError) as e:
                     # Quota exceeded or Invalid key — rotate immediately!
                     print(f"Groq Key starting with {current_key[:12]}... failed: {e.__class__.__name__}. Rotating to next key.")
